@@ -66,12 +66,81 @@ CHAR_DATA *affect_owner;
 void advance_level(CHAR_DATA *ch, bool hide)
 {
 	char buf[MAX_STRING_LENGTH];
+	int add_hp;
+	int add_mana;
+	int add_move;
+	int add_prac;
+	int int_mod;
 
 	ch->pcdata->last_level = (ch->played + (int)(current_time - ch->logon)) / 3600;
 
 	sprintf(buf, "the %s",
 			title_table[ch->class][ch->level][ch->sex == SEX_FEMALE ? 1 : 0]);
 	set_title(ch, buf);
+
+	add_hp = con_app[get_curr_stat(ch, STAT_CON)].hitp + number_range(
+															 class_table[ch->class].hp_min,
+															 class_table[ch->class].hp_max);
+
+	int_mod = UMAX(3, get_curr_stat(ch, STAT_INT) - 2);
+
+	if (!str_cmp(class_table[ch->class].name, "healer") || !str_cmp(class_table[ch->class].name, "zealot"))
+		add_mana = UMIN(1 + number_range(int_mod / 2, int_mod), 16);
+	else if (!str_cmp(class_table[ch->class].name, "channeler"))
+		add_mana = UMIN(1 + number_range(int_mod * 2 / 3, int_mod), 22);
+	else if (!str_cmp(class_table[ch->class].name, "necromancer"))
+		add_mana = UMIN(1 + number_range(int_mod * 2 / 3, int_mod), 20);
+	else if (!str_cmp(class_table[ch->class].name, "elementalist"))
+		add_mana = UMIN(1 + number_range(int_mod * 2 / 3, int_mod), 19);
+	else if (!str_cmp(class_table[ch->class].name, "paladin") || !str_cmp(class_table[ch->class].name, "druid"))
+		add_mana = UMIN(1 + number_range(int_mod / 3, int_mod), 16);
+	else if (!str_cmp(class_table[ch->class].name, "anti-paladin") || !str_cmp(class_table[ch->class].name, "bard"))
+		add_mana = UMIN(1 + number_range(int_mod / 3, int_mod * 3 / 4), 15);
+	else
+		add_mana = UMIN(1 + number_range(int_mod / 3, int_mod / 2), 11);
+
+	add_move = number_range(1, (get_curr_stat(ch, STAT_CON) + get_curr_stat(ch, STAT_DEX)) / 6);
+	add_prac = wis_app[get_curr_stat(ch, STAT_WIS)].practice;
+
+	if (!str_cmp(class_table[ch->class].name, "warrior"))
+	{
+		add_hp += number_range(1, 4);
+		add_hp = UMIN(add_hp, 24);
+	}
+	else if (!str_cmp(class_table[ch->class].name, "paladin") || !str_cmp(class_table[ch->class].name, "anti-paladin") || !str_cmp(class_table[ch->class].name, "ranger"))
+		add_hp = UMIN(add_hp, 17);
+	else if (!str_cmp(class_table[ch->class].name, "assassin") || !str_cmp(class_table[ch->class].name, "druid"))
+		add_hp = UMIN(add_hp, 16);
+	else if (!str_cmp(class_table[ch->class].name, "necromancer") || !str_cmp(class_table[ch->class].name, "channeler"))
+		add_hp = UMIN(add_hp, 12);
+	else if (!str_cmp(class_table[ch->class].name, "elementalist"))
+		add_hp = UMIN(add_hp, 11);
+	else
+		add_hp = UMIN(add_hp, 15);
+
+	add_hp = UMAX(2, add_hp);
+	add_mana = UMAX(2, add_mana);
+	add_move = UMAX(6, add_move);
+
+	ch->max_hit += add_hp;
+	ch->max_mana += add_mana;
+	ch->max_move += add_move;
+	ch->practice += add_prac;
+	if (ch->level % 5 == 0)
+		ch->train += 1;
+
+	ch->pcdata->perm_hit += add_hp;
+	ch->pcdata->perm_mana += add_mana;
+	ch->pcdata->perm_move += add_move;
+
+	if (!hide)
+	{
+		sprintf(buf,
+				"You gain %d/%d hp, %d/%d mana, %d/%d move, and %d/%d practices.\n\r",
+				add_hp, ch->max_hit, add_mana, ch->max_mana,
+				add_move, ch->max_move, add_prac, ch->practice);
+		send_to_char(buf, ch);
+	}
 
 	return;
 }

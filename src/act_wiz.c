@@ -916,146 +916,73 @@ void easy_induct(CHAR_DATA *ch, char *argument)
 void do_outfit(CHAR_DATA *ch, char *argument)
 {
 	OBJ_DATA *obj;
-	AFFECT_DATA af;
+	int i, sn, vnum;
 
-	if (is_affected(ch, skill_lookup("outfit")))
+	if (ch->level > 5 || IS_NPC(ch))
 	{
-		send_to_char("You cannot yet reequip yourself.\n\r", ch);
+		send_to_char("Find it yourself!\n\r", ch);
 		return;
+	}
+
+	if ((obj = get_eq_char(ch, WEAR_LIGHT)) == NULL)
+	{
+		obj = create_object(get_obj_index(OBJ_VNUM_SCHOOL_BANNER), 0);
+		obj->cost = 0;
+		obj_to_char(obj, ch);
+		wear_obj(ch, obj, FALSE);
 	}
 
 	if ((obj = get_eq_char(ch, WEAR_BODY)) == NULL)
 	{
-		obj = create_object(get_obj_index(1210), 0);
+		obj = create_object(get_obj_index(OBJ_VNUM_SCHOOL_VEST), 0);
 		obj->cost = 0;
 		obj_to_char(obj, ch);
 		wear_obj(ch, obj, FALSE);
 	}
 
-	if ((obj = get_eq_char(ch, WEAR_FINGER_L)) == NULL)
+	/* Class / highest-known starter weapon */
+	if ((obj = get_eq_char(ch, WEAR_WIELD)) == NULL)
 	{
-		obj = create_object(get_obj_index(1214), 0);
+		sn = 0;
+		vnum = class_table[ch->class].weapon ? class_table[ch->class].weapon : OBJ_VNUM_SCHOOL_SWORD;
+
+		for (i = 0; weapon_table[i].name != NULL; i++)
+		{
+			if (ch->pcdata->learned[sn] < ch->pcdata->learned[*weapon_table[i].gsn])
+			{
+				sn = *weapon_table[i].gsn;
+				vnum = weapon_table[i].vnum;
+			}
+		}
+
+		obj = create_object(get_obj_index(vnum), 0);
 		obj->cost = 0;
 		obj_to_char(obj, ch);
 		wear_obj(ch, obj, FALSE);
 	}
 
-	if ((obj = get_eq_char(ch, WEAR_FINGER_R)) == NULL)
+	if (((obj = get_eq_char(ch, WEAR_WIELD)) == NULL || !IS_WEAPON_STAT(obj, WEAPON_TWO_HANDS)) && (obj = get_eq_char(ch, WEAR_SHIELD)) == NULL)
 	{
-		obj = create_object(get_obj_index(1214), 0);
+		obj = create_object(get_obj_index(OBJ_VNUM_SCHOOL_SHIELD), 0);
 		obj->cost = 0;
 		obj_to_char(obj, ch);
 		wear_obj(ch, obj, FALSE);
 	}
 
-	if ((obj = get_eq_char(ch, WEAR_NECK_1)) == NULL)
+	if (get_obj_index(OBJ_VNUM_MAP) != NULL)
 	{
-		obj = create_object(get_obj_index(1213), 0);
+		obj = create_object(get_obj_index(OBJ_VNUM_MAP), 0);
 		obj->cost = 0;
 		obj_to_char(obj, ch);
-		wear_obj(ch, obj, FALSE);
 	}
-
-	if ((obj = get_eq_char(ch, WEAR_NECK_2)) == NULL)
+	if (get_obj_index(OBJ_VNUM_MAP_THERA) != NULL)
 	{
-		obj = create_object(get_obj_index(1213), 0);
+		obj = create_object(get_obj_index(OBJ_VNUM_MAP_THERA), 0);
 		obj->cost = 0;
 		obj_to_char(obj, ch);
-		wear_obj(ch, obj, FALSE);
 	}
-
-	if ((obj = get_eq_char(ch, WEAR_LEGS)) == NULL)
-	{
-		obj = create_object(get_obj_index(1217), 0);
-		obj->cost = 0;
-		obj_to_char(obj, ch);
-		wear_obj(ch, obj, FALSE);
-	}
-
-	if ((obj = get_eq_char(ch, WEAR_FEET)) == NULL)
-	{
-		obj = create_object(get_obj_index(1218), 0);
-		obj->cost = 0;
-		obj_to_char(obj, ch);
-		wear_obj(ch, obj, FALSE);
-	}
-
-	if ((obj = get_eq_char(ch, WEAR_HANDS)) == NULL)
-	{
-		obj = create_object(get_obj_index(1212), 0);
-		obj->cost = 0;
-		obj_to_char(obj, ch);
-		wear_obj(ch, obj, FALSE);
-	}
-
-	if ((obj = get_eq_char(ch, WEAR_ARMS)) == NULL)
-	{
-		obj = create_object(get_obj_index(1211), 0);
-		obj->cost = 0;
-		obj_to_char(obj, ch);
-		wear_obj(ch, obj, FALSE);
-	}
-
-	if ((obj = get_eq_char(ch, WEAR_ABOUT)) == NULL)
-	{
-		obj = create_object(get_obj_index(1221), 0);
-		obj->cost = 0;
-		obj_to_char(obj, ch);
-		wear_obj(ch, obj, FALSE);
-	}
-
-	if ((obj = get_eq_char(ch, WEAR_WAIST)) == NULL)
-	{
-		obj = create_object(get_obj_index(1216), 0);
-		obj->cost = 0;
-		obj_to_char(obj, ch);
-		wear_obj(ch, obj, FALSE);
-	}
-
-	if ((obj = get_eq_char(ch, WEAR_WRIST_L)) == NULL)
-	{
-		obj = create_object(get_obj_index(1215), 0);
-		obj->cost = 0;
-		obj_to_char(obj, ch);
-		wear_obj(ch, obj, FALSE);
-	}
-
-	if ((obj = get_eq_char(ch, WEAR_WRIST_R)) == NULL)
-	{
-		obj = create_object(get_obj_index(1215), 0);
-		obj->cost = 0;
-		obj_to_char(obj, ch);
-		wear_obj(ch, obj, FALSE);
-	}
-
-	if (((obj = get_eq_char(ch, WEAR_WIELD)) == NULL || !IS_WEAPON_STAT(obj, WEAPON_TWO_HANDS)) && (obj = get_eq_char(ch, WEAR_LIGHT)) == NULL && (obj = get_eq_char(ch, WEAR_SHIELD)) == NULL)
-	{
-		obj = create_object(get_obj_index(1220), 0);
-		obj->cost = 0;
-		obj_to_char(obj, ch);
-		wear_obj(ch, obj, FALSE);
-	}
-
-	// Give them a newbie map and a newbie guide.
-	obj = create_object(get_obj_index(1222), 0);
-	obj_to_char(obj, ch);
-	obj = create_object(get_obj_index(1205), 0);
-	obj_to_char(obj, ch);
 
 	send_to_char("You have been equipped by the gods.\n\r", ch);
-	send_to_char("You may buy weapons and instruments one south and one up from the recall pit in Midgaard.\n\r", ch);
-
-	init_affect(&af);
-	af.where = TO_AFFECTS;
-	af.type = skill_lookup("outfit");
-	af.location = 0;
-	af.duration = 80;
-	af.aftype = AFT_SKILL;
-	af.bitvector = AFF_INFRARED;
-	af.modifier = 0;
-	af.level = ch->level;
-	af.affect_list_msg = str_dup("grants newbie gear");
-	affect_to_char(ch, &af);
 }
 
 /* RT nochannels command, for those spammers */
@@ -6868,7 +6795,7 @@ void do_otype(CHAR_DATA *ch, char *argument)
 #define COPYOVER_FILE "copyover.data"
 
 /* This is the executable file */
-#define EXE_FILE "/kbk/area/pos2"
+#define EXE_FILE "./pos2"
 
 /*  Copyover - Original idea: Fusion of MUD++
  *  Adapted to Diku by Erwin S. Andreasen, <erwin@andreasen.org>

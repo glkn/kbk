@@ -74,6 +74,21 @@ void init_sqlite(void)
 
 	if (test_db)
 	{
+		FILE *schema_fp = fopen("../data/init_sqlite.sql", "r");
+		if (schema_fp != NULL)
+		{
+			char schema_buf[16384];
+			size_t nread = fread(schema_buf, 1, sizeof(schema_buf) - 1, schema_fp);
+			char *errmsg = NULL;
+			schema_buf[nread] = '\0';
+			fclose(schema_fp);
+			if (sqlite3_exec(test_db, schema_buf, NULL, NULL, &errmsg) != SQLITE_OK)
+			{
+				n_logf("init_sqlite: Schema init warning: %s", errmsg ? errmsg : "unknown");
+				if (errmsg)
+					sqlite3_free(errmsg);
+			}
+		}
 		log_string("init_sqlite: Successfully connected to SQLite database.");
 		sqlite3_close(test_db);
 	}

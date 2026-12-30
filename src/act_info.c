@@ -3870,13 +3870,11 @@ void do_practice(CHAR_DATA *ch, char *argument)
 				break;
 		}
 
-		/*
-		if ( mob == NULL )
+		if (mob == NULL)
 		{
-			send_to_char( "You can't do that here.\n\r", ch );
+			send_to_char("You can't do that here.\n\r", ch);
 			return;
 		}
-		*/
 
 		if (ch->practice <= 0)
 		{

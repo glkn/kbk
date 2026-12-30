@@ -1,7 +1,7 @@
 CC		= gcc
 PROF	= -g
 NOCRYPT	=
-C_FLAGS = -Wall $(PROF) $(NOCRYPT)
+C_FLAGS = -Wall -std=gnu17 $(PROF) $(NOCRYPT)
 L_FLAGS =  $(PROF)
 E_FLAGS = -lsqlite3 -lcrypt
 

@@ -369,7 +369,7 @@ void game_loop_mac_msdos(void)
 			{
 				if (!process_output(d, TRUE))
 				{
-					if (d->character != NULL && d->character->level > 1)
+					if (d->character != NULL && d->character->level >= 1)
 						save_char_obj(d->character);
 					d->outtop = 0;
 					close_socket(d);
@@ -483,7 +483,7 @@ void game_loop_unix(int control)
 			{
 				FD_CLR(d->descriptor, &in_set);
 				FD_CLR(d->descriptor, &out_set);
-				if (d->character && d->character->level > 1)
+				if (d->character && d->character->level >= 1)
 					save_char_obj(d->character);
 				d->outtop = 0;
 				close_socket(d);
@@ -505,7 +505,7 @@ void game_loop_unix(int control)
 				if (!read_from_descriptor(d))
 				{
 					FD_CLR(d->descriptor, &out_set);
-					if (d->character != NULL && d->character->level > 1)
+					if (d->character != NULL && d->character->level >= 1)
 						save_char_obj(d->character);
 					d->outtop = 0;
 					close_socket(d);
@@ -567,7 +567,7 @@ void game_loop_unix(int control)
 			{
 				if (!process_output(d, TRUE))
 				{
-					if (d->character != NULL && d->character->level > 1)
+					if (d->character != NULL && d->character->level >= 1)
 						save_char_obj(d->character);
 					d->outtop = 0;
 					close_socket(d);
@@ -1251,6 +1251,18 @@ void bust_a_prompt(CHAR_DATA *ch)
 			i = buf2;
 			break;
 
+			// Total experience
+		case 'x':
+			sprintf(buf2, "%d", ch->exp);
+			i = buf2;
+			break;
+
+			// Experience needed to next level
+		case 'X':
+			sprintf(buf2, "%d", IS_NPC(ch) ? 0 : (ch->level >= LEVEL_HERO ? 0 : (ch->level * exp_per_level(ch)) - ch->exp));
+			i = buf2;
+			break;
+
 		// Quest credits
 		case 'Q':
 			sprintf(buf2, "%ld", ch->quest_credits);
@@ -1592,6 +1604,18 @@ bool write_to_descriptor(int desc, char *txt, int length)
 
 	return TRUE;
 }
+
+static int roll_stat(CHAR_DATA *ch, int stat)
+{
+	int d1 = number_range(1, 6);
+	int d2 = number_range(1, 6);
+	int d3 = number_range(1, 6);
+	int d4 = number_range(1, 6);
+	int lowest = UMIN(UMIN(d1, d2), UMIN(d3, d4));
+	int base = (d1 + d2 + d3 + d4 - lowest) + 4 + pc_race_table[ch->race].stats[stat];
+	return URANGE(3, base, pc_race_table[ch->race].max_stats[stat]);
+}
+
 void nanny(DESCRIPTOR_DATA *d, char *argument)
 {
 	
@@ -2076,7 +2100,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument)
 
 		ch->class = iClass;
 		group_add(ch, "class basics", FALSE);
-		ch->pcdata->learned[gsn_recall] = 100;
+		ch->pcdata->learned[gsn_recall] = 75;
 		for (type = 0; weapon_table[type].name != NULL; type++)
 		{
 			if (class_table[ch->class].weapon == weapon_table[type].vnum)
@@ -2091,31 +2115,60 @@ void nanny(DESCRIPTOR_DATA *d, char *argument)
 		wiznet("Newbie alert!  $N sighted.", ch, NULL, WIZ_NEWBIE, 0, 0);
 		wiznet(log_buf, NULL, NULL, WIZ_SITES, 0, get_trust(ch));
 
-		write_to_buffer(d, "[Hit Return to Continue]\n\r", 0);
-		d->connected = CON_ROLLING_STATS;
-		break;
+		ch->perm_stat[STAT_STR] = roll_stat(ch, STAT_STR);
+		ch->perm_stat[STAT_INT] = roll_stat(ch, STAT_INT);
+		ch->perm_stat[STAT_WIS] = roll_stat(ch, STAT_WIS);
+		ch->perm_stat[STAT_DEX] = roll_stat(ch, STAT_DEX);
+		ch->perm_stat[STAT_CON] = roll_stat(ch, STAT_CON);
 
-	case CON_ROLLING_STATS:
-		ch->perm_stat[STAT_STR] = pc_race_table[ch->race].max_stats[STAT_STR];
-		ch->perm_stat[STAT_INT] = pc_race_table[ch->race].max_stats[STAT_INT];
-		ch->perm_stat[STAT_WIS] = pc_race_table[ch->race].max_stats[STAT_WIS];
-		ch->perm_stat[STAT_DEX] = pc_race_table[ch->race].max_stats[STAT_DEX];
-		ch->perm_stat[STAT_CON] = pc_race_table[ch->race].max_stats[STAT_CON];
-
-		ch->mod_stat[STAT_STR] = 0;
-		ch->mod_stat[STAT_INT] = 0;
-		ch->mod_stat[STAT_WIS] = 0;
-		ch->mod_stat[STAT_DEX] = 0;
-		ch->mod_stat[STAT_CON] = 0;
-
-		sprintf(buf,
-				"Your stats are Str: %2d Int: %2d Wis: %2d Dex: %2d Con: %2d\n\r",
+		write_to_buffer(d, "\n\rTime to roll stats...\n\r", 0);
+		write_to_buffer(d, "You only get one train every 5 levels so choose your stats wisely...\n\r", 0);
+		sprintf(buf, "Str: %2d Int: %2d Wis: %2d Dex: %2d Con: %2d Accept these? (Y/N) ",
 				ch->perm_stat[STAT_STR],
 				ch->perm_stat[STAT_INT],
 				ch->perm_stat[STAT_WIS],
 				ch->perm_stat[STAT_DEX],
 				ch->perm_stat[STAT_CON]);
-		send_to_char(buf, ch);
+		write_to_buffer(d, buf, 0);
+		d->connected = CON_ROLLING_STATS;
+		break;
+
+	case CON_ROLLING_STATS:
+		switch (argument[0])
+		{
+		case 'y':
+		case 'Y':
+			ch->mod_stat[STAT_STR] = 0;
+			ch->mod_stat[STAT_INT] = 0;
+			ch->mod_stat[STAT_WIS] = 0;
+			ch->mod_stat[STAT_DEX] = 0;
+			ch->mod_stat[STAT_CON] = 0;
+			break;
+		case 'n':
+		case 'N':
+			ch->perm_stat[STAT_STR] = roll_stat(ch, STAT_STR);
+			ch->perm_stat[STAT_INT] = roll_stat(ch, STAT_INT);
+			ch->perm_stat[STAT_WIS] = roll_stat(ch, STAT_WIS);
+			ch->perm_stat[STAT_DEX] = roll_stat(ch, STAT_DEX);
+			ch->perm_stat[STAT_CON] = roll_stat(ch, STAT_CON);
+			sprintf(buf, "Str: %2d Int: %2d Wis: %2d Dex: %2d Con: %2d Accept these? (Y/N) ",
+					ch->perm_stat[STAT_STR],
+					ch->perm_stat[STAT_INT],
+					ch->perm_stat[STAT_WIS],
+					ch->perm_stat[STAT_DEX],
+					ch->perm_stat[STAT_CON]);
+			write_to_buffer(d, buf, 0);
+			return;
+		default:
+			sprintf(buf, "Please type Y or N...\n\rStr: %2d Int: %2d Wis: %2d Dex: %2d Con: %2d Accept these? (Y/N) ",
+					ch->perm_stat[STAT_STR],
+					ch->perm_stat[STAT_INT],
+					ch->perm_stat[STAT_WIS],
+					ch->perm_stat[STAT_DEX],
+					ch->perm_stat[STAT_CON]);
+			write_to_buffer(d, buf, 0);
+			return;
+		}
 
 		if (pc_race_table[ch->race].align == ALIGN_ANY && class_table[ch->class].align == ALIGN_ANY)
 		{
@@ -2241,7 +2294,7 @@ void nanny(DESCRIPTOR_DATA *d, char *argument)
 			ch->alignment = -1000;
 		}
 
-		if (ch->class != 3 && ch->class != 4 && ch->class != 6)
+		if (ch->class != CLASS_PALADIN && ch->class != CLASS_ANTI_PALADIN)
 		{
 			write_to_buffer(d, "\n\r", 2);
 			write_to_buffer(d, "You may be lawful, neutral, or chaotic.\n\r", 0);
@@ -2256,10 +2309,15 @@ void nanny(DESCRIPTOR_DATA *d, char *argument)
 		break;
 
 	case CON_GET_ETHOS:
-		if (ch->class == class_lookup("paladin"))
+		if (ch->class == CLASS_PALADIN)
 		{
 			write_to_buffer(d, "\n\rYou must be lawful.\n\r", 0);
 			ch->pcdata->ethos = 1000;
+		}
+		else if (ch->class == CLASS_ANTI_PALADIN)
+		{
+			write_to_buffer(d, "\n\rYou must be chaotic.\n\r", 0);
+			ch->pcdata->ethos = -1000;
 		}
 		else
 		{
@@ -2284,27 +2342,23 @@ void nanny(DESCRIPTOR_DATA *d, char *argument)
 			}
 		}
 
-		write_to_buffer(d, "The following cabals are available to you based on your race, class, alignment, and ethos.\n\r\n\r", 0);
-		write_to_buffer(d, "Cabal                           Name       Align  Ethos  Active Chars  Limit\n\r", 0);
-		for (iCabal = 1; iCabal < MAX_CABAL; iCabal++)
+		ch->cabal = 0;
+
+		sprintf(buf, "\n\rYour hometown can be: ");
+		for (hometown = 0; hometown < MAX_HOMETOWN; hometown++)
 		{
-			if (!can_join_cabal(ch, iCabal))
-				continue;
-
-			sprintf(buf, "%-30s  %-10s %-6s %-6s %-2d            %-2d\n\r",
-					cabal_table[iCabal].long_name,
-					cabal_table[iCabal].name,
-					get_align_restr_name(cabal_restr_table[iCabal].acc_align),
-					get_ethos_restr_name(cabal_restr_table[iCabal].acc_ethos),
-					cabal_members[iCabal],
-					cabal_table[iCabal].max_members == 1 ? 0 : cabal_table[iCabal].max_members);
-			write_to_buffer(d, buf, 0);
+			if (can_live_in(ch, hometown))
+			{
+				strcat(buf, hometown_table[hometown].name);
+				strcat(buf, ", ");
+			}
 		}
+		chop(buf);
+		chop(buf);
+		strcat(buf, ".\n\rWhich hometown will you begin in? ");
+		write_to_buffer(d, buf, 0);
 
-		write_to_buffer(d, "Type 'none' to be uncaballed.\n\r", 0);
-		write_to_buffer(d, "Which cabal do you wish to join? ", 0);
-
-		d->connected = CON_GET_CABAL;
+		d->connected = CON_DEFAULT_CHOICE;
 		break;
 
 	case CON_GET_CABAL:
@@ -2520,35 +2574,34 @@ void nanny(DESCRIPTOR_DATA *d, char *argument)
 			SET_BIT(ch->act, PLR_COLOR);
 			SET_BIT(ch->comm, COMM_TELNET_GA);
 
-			send_to_char("Autoassist, autoexit and autogold have been set.\n\r", ch);
+			send_to_char("Autoassist, autoexit, autogold and color have been set.\n\r", ch);
 			send_to_char("Type 'newbie off' to remove your NEWBIE PROTECTION.\n\r", ch);
 
-			ch->level = 51;
+			ch->level = 1;
 			ch->exp = 0;
-			ch->max_hit = ch->perm_stat[STAT_CON] * 100 + 250;
+			ch->max_hit = 20;
 			ch->hit = ch->max_hit;
 			ch->pcdata->perm_hit = ch->max_hit;
-			ch->max_mana = ch->perm_stat[STAT_INT] * 50 + 250;
+			ch->max_mana = 100;
 			ch->pcdata->perm_mana = ch->max_mana;
-			ch->max_move = ch->perm_stat[STAT_DEX] * 50 + 150;
+			ch->max_move = 100;
+			ch->pcdata->perm_move = ch->max_move;
 			ch->mana = ch->max_mana;
 			ch->move = ch->max_move;
-			ch->train = 30;
-			ch->practice = 150;
-			ch->exp = 550000;
-			ch->ghost = 24;
+			ch->train = 3;
+			ch->practice = 5;
+			ch->ghost = 0;
 			ch->pcdata->shifted = -1;
 			ch->pcdata->newbie = TRUE;
 			ch->original_name = str_dup(ch->name);
 			ch->pcdata->roll_time = current_time;
-			ch->gold = 5000;
+			ch->gold = 25;
 			ch->base_enhancedDamMod = 100;
 			ch->base_regen = 0;
 			ch->regen_rate = 0;
 			ch->base_numAttacks = 0;
 			ch->base_dam_mod = 100;
 			ch->enhancedDamMod = 100;
-			ch->base_numAttacks = 0;
 			ch->dam_mod = 100;
 			ch->pcdata->dedication = 0;
 
@@ -2562,7 +2615,8 @@ void nanny(DESCRIPTOR_DATA *d, char *argument)
 					title_table[ch->class][ch->level]
 							   [ch->sex == SEX_FEMALE ? 1 : 0]);
 			set_title(ch, buf);
-			char_to_room(ch, get_room_index(TEMPLE_NEWBIE));
+			do_outfit(ch, "");
+			char_to_room(ch, get_room_index(ROOM_VNUM_SCHOOL));
 			send_to_char("\n\r", ch);
 		}
 		else if (ch->in_room != NULL)

@@ -4529,7 +4529,7 @@ void do_llimit(CHAR_DATA *ch, char *argument)
 		strcpy(strPlr, fread_word(fpChar_list));
 		log_string(strPlr);
 		sprintf(chkbuf, "%s%s", PLAYER_DIR, "Zzz.plr");
-		if (!str_cmp(strPlr, "/kbk/player/Zzz.plr"))
+		if (!str_cmp(strPlr, chkbuf))
 			break; /* Exit if == Zzz.plr file */
 
 		if ((fpChar = fopen(strPlr, "r")) == NULL)

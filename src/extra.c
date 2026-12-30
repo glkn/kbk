@@ -1211,16 +1211,19 @@ void do_otrack(CHAR_DATA *ch, char *argument)
 	results[0] = '\0';
 	while (fgets(results, 200, fpChar))
 	{
-		// there are ten chars in /kbk/player/ that we need to get rid of first on the path to getting the name.
+		size_t plen = strlen(PLAYER_DIR);
 		newbuf[0] = '\0';
-		for (counter = 0; counter < (strlen(results) - 10); counter++)
+		if (strlen(results) > plen)
 		{
-			if (results[counter + 10] == '.')
+			for (counter = 0; counter < (strlen(results) - plen); counter++)
 			{
-				newbuf[counter] = '\0';
-				break;
+				if (results[counter + plen] == '.')
+				{
+					newbuf[counter] = '\0';
+					break;
+				}
+				newbuf[counter] = results[counter + plen];
 			}
-			newbuf[counter] = results[counter + 10];
 		}
 		buf[0] = '\0';
 		numMatches++;

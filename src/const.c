@@ -535,7 +535,7 @@ const struct class_type class_table[MAX_CLASS] =
          10,
          13,
          TRUE,
-         "class  basics",
+         "class basics",
          "class default",
          CLASS_COMMUNER},
 
