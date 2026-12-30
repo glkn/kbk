@@ -3355,7 +3355,7 @@ char *extra_bit_name(int extra_flags)
 }
 
 /* Return ascii name for restrict flags */
-char *restrict_bit_name(restrict_flags)
+char *restrict_bit_name(int restrict_flags)
 {
     static char buf[512];
 
