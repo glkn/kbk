@@ -924,14 +924,6 @@ void do_outfit(CHAR_DATA *ch, char *argument)
 		return;
 	}
 
-	if ((obj = get_eq_char(ch, WEAR_LIGHT)) == NULL)
-	{
-		obj = create_object(get_obj_index(OBJ_VNUM_SCHOOL_BANNER), 0);
-		obj->cost = 0;
-		obj_to_char(obj, ch);
-		wear_obj(ch, obj, FALSE);
-	}
-
 	if ((obj = get_eq_char(ch, WEAR_BODY)) == NULL)
 	{
 		obj = create_object(get_obj_index(OBJ_VNUM_SCHOOL_VEST), 0);
@@ -940,7 +932,7 @@ void do_outfit(CHAR_DATA *ch, char *argument)
 		wear_obj(ch, obj, FALSE);
 	}
 
-	/* Class / highest-known starter weapon */
+	/* Class / highest-known starter weapon (in KBK weapons must use equip_char WEAR_WIELD, not wear_obj) */
 	if ((obj = get_eq_char(ch, WEAR_WIELD)) == NULL)
 	{
 		sn = 0;
@@ -958,15 +950,26 @@ void do_outfit(CHAR_DATA *ch, char *argument)
 		obj = create_object(get_obj_index(vnum), 0);
 		obj->cost = 0;
 		obj_to_char(obj, ch);
-		wear_obj(ch, obj, FALSE);
+		if (!hands_full(ch))
+			equip_char(ch, obj, WEAR_WIELD);
 	}
 
-	if (((obj = get_eq_char(ch, WEAR_WIELD)) == NULL || !IS_WEAPON_STAT(obj, WEAPON_TWO_HANDS)) && (obj = get_eq_char(ch, WEAR_SHIELD)) == NULL)
+	if (!hands_full(ch) && (obj = get_eq_char(ch, WEAR_SHIELD)) == NULL)
 	{
 		obj = create_object(get_obj_index(OBJ_VNUM_SCHOOL_SHIELD), 0);
 		obj->cost = 0;
 		obj_to_char(obj, ch);
 		wear_obj(ch, obj, FALSE);
+	}
+
+	/* Provide starter light (worn if a hand is free, otherwise carried in inventory) */
+	if ((obj = get_eq_char(ch, WEAR_LIGHT)) == NULL)
+	{
+		obj = create_object(get_obj_index(OBJ_VNUM_SCHOOL_BANNER), 0);
+		obj->cost = 0;
+		obj_to_char(obj, ch);
+		if (!hands_full(ch))
+			wear_obj(ch, obj, FALSE);
 	}
 
 	if (get_obj_index(OBJ_VNUM_MAP) != NULL)
