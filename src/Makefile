@@ -17,7 +17,7 @@ O_FILES = act_comm.o act_enter.o act_info.o act_move.o act_obj.o act_wiz.o \
 pos2: $(O_FILES)
 	rm -f pos2
 	$(CC) $(L_FLAGS) -o pos2 $(O_FILES) $(E_FLAGS)
-	@if [ -d /kbk/area ]; then mv pos2 /kbk/area; else cp pos2 ../area/; fi
+	@if [ -d /kbk/area ]; then mv pos2 /kbk/area; else rm -f ../area/pos2 && cp pos2 ../area/; fi
 	cd ..
 
 pos2-ci: $(O_FILES)
