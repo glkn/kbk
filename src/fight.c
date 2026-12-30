@@ -4795,8 +4795,8 @@ void dam_message(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, bool immune,
     {
         if (ch == victim)
         {
-            sprintf(buf1, "$n %s $melf%c [%d]", vp, punct, dam);
-            sprintf(buf2, "You %s yourself%c [%d]", vs, punct, dam);
+            sprintf(buf1, "$n %s $melf%c", vp, punct);
+            sprintf(buf2, "You %s yourself%c", vs, punct);
         }
         else
         {
@@ -4804,13 +4804,13 @@ void dam_message(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, bool immune,
             {
                 if (gch != ch && gch != victim)
                 {
-                    sprintf(buf1, "$n's {r%s{x %s%c [%d]", vp, get_descr_form(victim, gch, FALSE), punct, dam);
+                    sprintf(buf1, "$n's {r%s{x %s%c", vp, get_descr_form(victim, gch, FALSE), punct);
                     act(buf1, ch, NULL, gch, TO_VICT);
                 }
             }
 
-            sprintf(buf2, "You {r%s{x $N%c [%d]", vs, punct, dam);
-            sprintf(buf3, "$n {r%s{x you%c [%d]", vp, punct, dam);
+            sprintf(buf2, "You {r%s{x $N%c", vs, punct);
+            sprintf(buf3, "$n {r%s{x you%c", vp, punct);
         }
     }
     else
@@ -4865,16 +4865,16 @@ void dam_message(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, bool immune,
                         if (showCharName)
                         {
                             if (isPlural)
-                                sprintf(buf1, "$n's %s {r%s{x $m%c [%d]", attack, vp, punct, dam);
+                                sprintf(buf1, "$n's %s {r%s{x $m%c", attack, vp, punct);
                             else
-                                sprintf(buf1, "$n's %s {r%s{x $m%c [%d]", attack, vs, punct, dam);
+                                sprintf(buf1, "$n's %s {r%s{x $m%c", attack, vs, punct);
                         }
                         else
                         {
                             if (isPlural)
-                                sprintf(buf1, "%s {r%s{x $n%c [%d]", attack, vp, punct, dam);
+                                sprintf(buf1, "%s {r%s{x $n%c", attack, vp, punct);
                             else
-                                sprintf(buf1, "%s {r%s{x $n%c [%d]", attack, vs, punct, dam);
+                                sprintf(buf1, "%s {r%s{x $n%c", attack, vs, punct);
                         }
                         act(buf1, ch, NULL, gch, TO_VICT);
                     }
@@ -4882,16 +4882,16 @@ void dam_message(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, bool immune,
                 if (showCharName)
                 {
                     if (isPlural)
-                        sprintf(buf2, "Your %s {r%s{x you%c [%d]", attack, vp, punct, dam);
+                        sprintf(buf2, "Your %s {r%s{x you%c", attack, vp, punct);
                     else
-                        sprintf(buf2, "Your %s {r%s{x you%c [%d]", attack, vs, punct, dam);
+                        sprintf(buf2, "Your %s {r%s{x you%c", attack, vs, punct);
                 }
                 else
                 {
                     if (isPlural)
-                        sprintf(buf2, "%s {r%s{x you%c [%d]", attack, vp, punct, dam);
+                        sprintf(buf2, "%s {r%s{x you%c", attack, vp, punct);
                     else
-                        sprintf(buf2, "%s {r%s{x you%c [%d]", attack, vs, punct, dam);
+                        sprintf(buf2, "%s {r%s{x you%c", attack, vs, punct);
                 }
             }
             else
@@ -4903,16 +4903,16 @@ void dam_message(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, bool immune,
                         if (showCharName)
                         {
                             if (isPlural)
-                                sprintf(buf1, "$n's %s {r%s{x %s%c [%d]", attack, vp, get_descr_form(victim, gch, FALSE), punct, dam);
+                                sprintf(buf1, "$n's %s {r%s{x %s%c", attack, vp, get_descr_form(victim, gch, FALSE), punct);
                             else
-                                sprintf(buf1, "$n's %s {r%s{x %s%c [%d]", attack, vs, get_descr_form(victim, gch, FALSE), punct, dam);
+                                sprintf(buf1, "$n's %s {r%s{x %s%c", attack, vs, get_descr_form(victim, gch, FALSE), punct);
                         }
                         else
                         {
                             if (isPlural)
-                                sprintf(buf1, "%s {r%s{x %s%c [%d]", attack, vp, get_descr_form(victim, gch, FALSE), punct, dam);
+                                sprintf(buf1, "%s {r%s{x %s%c", attack, vp, get_descr_form(victim, gch, FALSE), punct);
                             else
-                                sprintf(buf1, "%s {r%s{x %s%c [%d]", attack, vs, get_descr_form(victim, gch, FALSE), punct, dam);
+                                sprintf(buf1, "%s {r%s{x %s%c", attack, vs, get_descr_form(victim, gch, FALSE), punct);
                         }
                         act(buf1, ch, NULL, gch, TO_VICT);
                     }
@@ -4921,24 +4921,24 @@ void dam_message(CHAR_DATA *ch, CHAR_DATA *victim, int dam, int dt, bool immune,
                 if (showCharName)
                 {
                     if (isPlural)
-                        sprintf(buf2, "Your %s {r%s{x $N%c [%d]", attack, vp, punct, dam);
+                        sprintf(buf2, "Your %s {r%s{x $N%c", attack, vp, punct);
                     else
-                        sprintf(buf2, "Your %s {r%s{x $N%c [%d]", attack, vs, punct, dam);
+                        sprintf(buf2, "Your %s {r%s{x $N%c", attack, vs, punct);
                     if (isPlural)
-                        sprintf(buf3, "$n's %s {r%s{x you%c [%d]", attack, vp, punct, dam);
+                        sprintf(buf3, "$n's %s {r%s{x you%c", attack, vp, punct);
                     else
-                        sprintf(buf3, "$n's %s {r%s{x you%c [%d]", attack, vs, punct, dam);
+                        sprintf(buf3, "$n's %s {r%s{x you%c", attack, vs, punct);
                 }
                 else
                 {
                     if (isPlural)
-                        sprintf(buf2, "%s {r%s{x $N%c [%d]", attack, vp, punct, dam);
+                        sprintf(buf2, "%s {r%s{x $N%c", attack, vp, punct);
                     else
-                        sprintf(buf2, "%s {r%s{x $N%c [%d]", attack, vs, punct, dam);
+                        sprintf(buf2, "%s {r%s{x $N%c", attack, vs, punct);
                     if (isPlural)
-                        sprintf(buf3, "%s {r%s{x you%c [%d]", attack, vp, punct, dam);
+                        sprintf(buf3, "%s {r%s{x you%c", attack, vp, punct);
                     else
-                        sprintf(buf3, "%s {r%s{x you%c [%d]", attack, vs, punct, dam);
+                        sprintf(buf3, "%s {r%s{x you%c", attack, vs, punct);
                 }
             }
         }
