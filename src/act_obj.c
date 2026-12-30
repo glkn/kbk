@@ -1467,17 +1467,22 @@ void do_drink(CHAR_DATA *ch, char *argument)
     act("You drink $T from $p.",
         ch, obj, liq_table[liquid].liq_name, TO_CHAR);
 
-    gain_condition(ch, COND_DRUNK,
-                   amount * liq_table[liquid].liq_affect[COND_DRUNK] / 36);
-    gain_condition(ch, COND_THIRST,
-                   amount * liq_table[liquid].liq_affect[COND_THIRST] / 3);
-    gain_condition(ch, COND_HUNGER,
-                   amount * liq_table[liquid].liq_affect[COND_HUNGER] / 3);
+    {
+        int prev_thirst = !IS_NPC(ch) ? ch->pcdata->condition[COND_THIRST] : 48;
+        gain_condition(ch, COND_DRUNK,
+                       amount * liq_table[liquid].liq_affect[COND_DRUNK] / 36);
+        gain_condition(ch, COND_THIRST,
+                       amount * liq_table[liquid].liq_affect[COND_THIRST] / 3);
+        gain_condition(ch, COND_HUNGER,
+                       amount * liq_table[liquid].liq_affect[COND_HUNGER] / 3);
 
-    if (!IS_NPC(ch) && ch->pcdata->condition[COND_DRUNK] > 10)
-        send_to_char("You feel drunk.\n\r", ch);
-    if (!IS_NPC(ch) && ch->pcdata->condition[COND_THIRST] > 40)
-        send_to_char("Your thirst is quenched.\n\r", ch);
+        if (!IS_NPC(ch) && ch->pcdata->condition[COND_DRUNK] > 10)
+            send_to_char("You feel drunk.\n\r", ch);
+        if (!IS_NPC(ch) && ch->pcdata->condition[COND_THIRST] > 40)
+            send_to_char("Your thirst is quenched.\n\r", ch);
+        else if (!IS_NPC(ch) && prev_thirst <= 4 && ch->pcdata->condition[COND_THIRST] > 4)
+            send_to_char("You do not feel thirsty.\n\r", ch);
+    }
 
     if (obj->value[3] != 0)
     {

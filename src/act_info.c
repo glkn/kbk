@@ -2275,14 +2275,14 @@ void do_score(CHAR_DATA *ch, char *argument)
 	// Hunger/Thirst
 	if (ch->pcdata->condition[COND_THIRST] > 20)
 		send_to_char("You are not thirsty.\n\r", ch);
-	else if (ch->pcdata->condition[COND_THIRST] > 10)
+	else if (ch->pcdata->condition[COND_THIRST] > 4)
 		send_to_char("You are slightly thirsty.\n\r", ch);
 	else
 		send_to_char("You are very thirsty.\n\r", ch);
 
-	if (ch->pcdata->condition[COND_FULL] > 20)
+	if (ch->pcdata->condition[COND_HUNGER] > 20)
 		send_to_char("You are not hungry.\n\r", ch);
-	else if (ch->pcdata->condition[COND_FULL] > 10)
+	else if (ch->pcdata->condition[COND_HUNGER] > 4)
 		send_to_char("You are slightly hungry.\n\r", ch);
 	else
 		send_to_char("You are very hungry.\n\r", ch);

@@ -509,7 +509,7 @@ void gain_condition(CHAR_DATA *ch, int iCond, int value)
 	if (condition == -1)
 		return;
 	ch->pcdata->condition[iCond] = URANGE(0, condition + value, 48);
-	return;
+
 	if (ch->level > 10)
 	{
 		if (ch->pcdata->condition[iCond] == 0 && iCond == COND_HUNGER)
@@ -1034,6 +1034,13 @@ void char_update(void)
 
 			if (IS_IMMORTAL(ch))
 				ch->timer = 0;
+
+			if (ch->desc != NULL)
+			{
+				gain_condition(ch, COND_DRUNK, -1);
+				gain_condition(ch, COND_THIRST, -1);
+				gain_condition(ch, COND_HUNGER, ch->size > SIZE_MEDIUM ? -2 : -1);
+			}
 
 			if (++ch->timer >= 12)
 			{
