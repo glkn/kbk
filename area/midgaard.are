@@ -2543,7 +2543,7 @@ QUEST 0
 End
 
 #3162
-NAME  otho money changer moneychanger~
+NAME  otho money changer moneychanger banker~
 SHORT Otho the Changer~
 LONG  Otho the Money Changer sits behind his desk, waiting for your coins.
 ~
@@ -2553,7 +2553,7 @@ changing business pays quite well in this busy city, or possibly the rumors
 of his fencing services are true...
 ~
 RACE  human~
-ACT   ABVd
+ACT   ABVde
 AFF   0
 OFF   FG
 IMM   ABCD
@@ -3143,6 +3143,47 @@ PARTS ABCDEFGHIJK
 SIZE  giant
 DMOD  50
 AMOD  2
+QUEST 0
+End
+
+#3170
+NAME  banker midgaard teller~
+SHORT the Midgaard banker~
+LONG  A dignified Midgaard banker stands behind the marble counter, ledger in hand.
+~
+DESCR
+Clad in an immaculate velvet doublet bearing the seal of Midgaard, the
+banker counts stacks of gold crowns with practiced precision and guards
+every depositor's ledger behind heavy iron bars.
+~
+RACE  human~
+ACT   ABGVTe
+AFF   0
+OFF   CDEFKV
+IMM   ABCD
+RES   0
+VULN  0
+WSPEC 0
+ALIGN 700
+GROUP 0
+LEVEL 52
+HROLL 20
+ENHA  100.00%
+MATER none~
+HDICE 50d10+5500
+MDICE 1d1+100
+DDICE 6d7+20
+REGEN 0
+DTYPE punch
+AC    -20 -20 -20 -20
+POS   stand stand
+SEX   male
+GOLD  0
+FORM  AHMV
+PARTS ABCDEFGHIJK
+SIZE  medium
+DMOD  100
+AMOD  0
 QUEST 0
 End
 
@@ -4808,10 +4849,10 @@ The letter is written in a bold and feminine Carolinian hand.
 End
 
 #3140
-NAME   notice liquidation bank~
-SHORT  the bank's notice of liquidation~
+NAME   notice reopening liquidation bank~
+SHORT  the bank's notice of grand reopening~
 DESCR 
-The bank's notice of liquidation is taped to the wall.~
+The bank's notice of grand reopening is framed neatly on the wall.~
 MAT    paper~
 TYPE   furniture 0 0 0 0 0
 EXTRA  0 0
@@ -4820,15 +4861,19 @@ LEVEL  0
 WEIGHT 3
 COST   0
 COND   100
-EDESC notice liquidation bank~
-The letter is written in a reserved and dignified Spencer hand.
+EDESC notice reopening liquidation bank~
+The decree is penned in a crisp and dignified Spencer hand:
 
-    To whom it may concern,
+    To all citizens and adventurers of Midgaard,
 
-        Merc Industries has charmed your money.  Apparently one's
-        gold will remain close, even beyond death. We are closing
-        down our offices and ATM machines.  Our services here are
-        no longer required.
+        Seeing that heavy purses weigh down the bold and remain behind
+        in fallen corpses, the City Council has reopened the vaults of
+        the Midgaard City Bank!
+
+        Commands:
+          balance          - Inspect your vault balance
+          deposit <gold>   - Store gold safely (free of charge)
+          withdraw <gold>  - Withdraw gold (10% vault fee)
 
     Midgaard City Bank
 ~
@@ -4969,7 +5014,7 @@ EDESC map midgaard~
     Down/   |                   Mota        Arena
           South               (Recall)
                                  |
-                                 |   /In the Air   /Defunct Reception
+                                 |   /In the Air   /Midgaard Bank
                   priest         | /             /
        Northern   Guild----Temple Square---Grunting---Bar    Northern
        Midgaard              (Fountain)    Boar Inn          Midgaard
@@ -6322,7 +6367,8 @@ NAME   Entrance to the Grunting Boar Inn~
 DESCR
 You are standing in the entrance hall of the Grunting Boar Inn.  The hall
 has been wisely decorated with simple but functional furniture.  The bar is
-to the east.  
+to the east, and a polished marble staircase leads up to the newly reopened
+Midgaard City Bank.
 ~
 FLAGS  262152
 Sect   0
@@ -6336,6 +6382,11 @@ You see the temple square.
 ~
 ~
 0 -1 3005
+DOOR 4
+A polished marble staircase leads up to the Midgaard City Bank.
+~
+~
+0 -1 3008
 End
 
 #3007
@@ -6367,13 +6418,28 @@ You see the exit to the entrance hall.
 End
 
 #3008
-NAME   The Defunct Reception~
+NAME   Midgaard City Bank~
 DESCR
-You are standing in a dusty, defunct reception.  The staircase leads
-down to the entrance hall.
+Polished marble counters and wrought-iron grilles divide the bright hall
+of the reopened Midgaard City Bank from the heavy steel vault behind the
+teller's desk.  Adventurers stop here to store heavy purses of gold out of
+harm's way.  A brass sign is mounted on the counter, and a staircase leads
+down to the entrance hall of the Grunting Boar Inn.
 ~
-FLAGS  262156
+FLAGS  263180
 Sect   0
+EDESC  sign~
+Welcome to the Midgaard City Bank!
+
+   balance          - Check how much gold is stored in your account.
+   deposit <amount> - Deposit gold into the vault (no fee).
+   withdraw <amount>- Withdraw gold from the vault (10% vault fee).
+~
+DOOR 5
+The marble staircase leads down to the entrance hall of the Grunting Boar Inn.
+~
+~
+0 -1 3006
 End
 
 #3009
@@ -9633,8 +9699,9 @@ EDESC  tapestries walls~
 You think about peeking behind the tapestries, but think better of it.
 ~
 EDESC  sign~
-Give me your coins, and I shall change them for you, taking but 1 in 20 for
-my fee.  --- Otho the Changer
+Entrust your heavy gold to my strongboxes (`deposit <gold>`, `balance`),
+and withdraw whenever you please (`withdraw <gold>`) for a modest 1 in 10
+vault fee.  --- Otho the Changer
 ~
 DOOR 0
 Clan Road is to the north.
@@ -10183,6 +10250,7 @@ M 0 3355 1 3007 1
 M 0 3356 1 3007 1
 O 0 3139 0 3008
 O 0 3140 0 3008
+M 0 3170 1 3008 1
 M 0 3001 1 3009 1
 E 0 3022 0 16
 G 0 3009 0

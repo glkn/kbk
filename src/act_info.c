@@ -4227,7 +4227,7 @@ void do_withdraw(CHAR_DATA *ch, char *argument)
 	int charges;
 
 	for (banker = ch->in_room->people; banker != NULL; banker = banker->next_in_room)
-		if (IS_SET(banker->act, ACT_BANKER))
+		if (IS_NPC(banker) && IS_SET(banker->act, ACT_BANKER))
 			break;
 	if (banker == NULL)
 		return send_to_char("You can't do that here.\n\r", ch);
@@ -4243,7 +4243,7 @@ void do_withdraw(CHAR_DATA *ch, char *argument)
 		do_tell(banker, buf);
 		return;
 	}
-	charges = amount / 3;
+	charges = amount / 10;
 
 	if (ch->gold_bank < amount)
 	{
