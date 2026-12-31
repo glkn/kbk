@@ -53,7 +53,7 @@ void dam_message args((CHAR_DATA * ch, CHAR_DATA *victim, int dam, int dt, bool 
 void death_cry args((CHAR_DATA * ch));
 void group_gain args((CHAR_DATA * ch, CHAR_DATA *victim));
 long quest_credit_compute args((CHAR_DATA * ch, CHAR_DATA *victim, int group_amount));
-int xp_compute args((CHAR_DATA * gch, CHAR_DATA *victim, int group_amount, int glevel));
+int xp_compute args((CHAR_DATA * gch, CHAR_DATA *victim, int group_amount, int player_levels, int max_player_level, int pet_levels));
 bool is_safe args((CHAR_DATA * ch, CHAR_DATA *victim));
 void make_corpse args((CHAR_DATA * killer, CHAR_DATA *ch));
 void one_hit args((CHAR_DATA * ch, CHAR_DATA *victim, int dt));
@@ -4371,7 +4371,9 @@ void group_gain(CHAR_DATA *ch, CHAR_DATA *victim)
     CHAR_DATA *lch;
     int xp;
     int members;
-    int group_levels;
+    int player_levels;
+    int pet_levels;
+    int max_player_level;
     long quest_credit_gain;
 
     /*
@@ -4382,26 +4384,38 @@ void group_gain(CHAR_DATA *ch, CHAR_DATA *victim)
     if (victim == ch)
         return;
 
+    lch = (ch->leader != NULL) ? ch->leader : ch;
+
     members = 0;
-    group_levels = 0;
+    player_levels = 0;
+    pet_levels = 0;
+    max_player_level = 0;
     for (gch = ch->in_room->people; gch != NULL; gch = gch->next_in_room)
     {
-        if (is_same_group(gch, ch))
+        if (!is_same_group(gch, ch))
+            continue;
+
+        if (IS_NPC(gch))
         {
-            if (!IS_NPC(gch))
-                members++;
-            group_levels += gch->level;
-            if (IS_NPC(gch))
-                group_levels += gch->level;
+            pet_levels += 2 * gch->level;
+            continue;
         }
+
+        if (gch->level - lch->level > 10 || gch->level - lch->level < -10)
+            continue;
+
+        members++;
+        player_levels += gch->level;
+        if (gch->level > max_player_level)
+            max_player_level = gch->level;
     }
 
     if (members == 0)
     {
         members = 1;
+        player_levels = UMAX(1, ch->level);
+        max_player_level = UMAX(1, ch->level);
     }
-
-    lch = (ch->leader != NULL) ? ch->leader : ch;
 
     for (gch = ch->in_room->people; gch != NULL; gch = gch->next_in_room)
     {
@@ -4412,19 +4426,19 @@ void group_gain(CHAR_DATA *ch, CHAR_DATA *victim)
         if (!is_same_group(gch, ch) || IS_NPC(gch))
             continue;
 
-        if (gch->level - lch->level > 8)
+        if (gch->level - lch->level > 10)
         {
             send_to_char("You are too high for this group.\n\r", gch);
             continue;
         }
 
-        if (gch->level - lch->level < -8)
+        if (gch->level - lch->level < -10)
         {
             send_to_char("You are too low for this group.\n\r", gch);
             continue;
         }
 
-        xp = xp_compute(gch, victim, members, group_levels);
+        xp = xp_compute(gch, victim, members, player_levels, max_player_level, pet_levels);
         quest_credit_gain = quest_credit_compute(gch, victim, members);
 
         if (IS_NPC(victim))
@@ -4521,24 +4535,27 @@ long quest_credit_compute(CHAR_DATA *ch, CHAR_DATA *victim, int group_amount)
  * Also adjust alignment of killer.
  * Edit this function to change xp computations.
  */
-int xp_compute(CHAR_DATA *gch, CHAR_DATA *victim, int group_amount, int glevel)
+int xp_compute(CHAR_DATA *gch, CHAR_DATA *victim, int group_amount, int player_levels, int max_player_level, int pet_levels)
 {
     int xp, base_exp;
     int level_range;
+    int ref_level;
+    double avg_level;
     double mult;
 
-    mult = ((double)(gch->level) / glevel) * group_amount;
-    if (mult >= 1)
-    {
-        mult = (1 + mult) / 2;
-    }
-    else
-    {
-        mult = mult * mult;
-    }
-    mult = URANGE(.25, mult, 1.1);
+    avg_level = (double)player_levels / (double)UMAX(1, group_amount);
+    mult = avg_level / (double)UMAX(1, gch->level);
+    mult = URANGE(0.70, mult, 1.65);
 
-    level_range = victim->level - gch->level;
+    if (pet_levels > 0 && player_levels > 0)
+    {
+        double pet_factor = (double)player_levels / (double)(player_levels + pet_levels);
+        pet_factor = URANGE(0.25, pet_factor * pet_factor, 1.0);
+        mult = UMAX(0.25, mult * pet_factor);
+    }
+
+    ref_level = UMAX(gch->level, max_player_level);
+    level_range = victim->level - ref_level;
 
     /* compute the base exp */
     switch (level_range)
@@ -4592,8 +4609,6 @@ int xp_compute(CHAR_DATA *gch, CHAR_DATA *victim, int group_amount, int glevel)
 
     if (level_range > 4)
         base_exp = 165 + 15 * (level_range - 4);
-    if (mult < 1 && level_range > 4)
-        base_exp = (2 * base_exp + 165) / 3;
 
     if (IS_SET(victim->act, ACT_NOALIGN))
         xp = base_exp;
@@ -4629,16 +4644,19 @@ int xp_compute(CHAR_DATA *gch, CHAR_DATA *victim, int group_amount, int glevel)
 
     xp = (xp * 2) / 3;
 
-    xp = xp * mult;
-    xp = number_range(xp, xp * 5 / 4);
+    if (xp > 0)
+    {
+        xp = (int)(xp * mult);
+        xp = number_range(xp, xp * 5 / 4);
 
-    /* adjust for grouping */
-    if (group_amount == 2)
-        xp = (xp * 5) / 3;
-    if (group_amount == 3)
-        xp = (xp * 7) / 3;
-    if (group_amount > 3)
-        xp /= (group_amount - 2);
+        /* adjust for grouping */
+        if (group_amount == 2)
+            xp = (xp * 5) / 3;
+        if (group_amount == 3)
+            xp = (xp * 7) / 3;
+        if (group_amount > 3)
+            xp /= (group_amount - 2);
+    }
 
     return xp;
 }
